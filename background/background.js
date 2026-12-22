@@ -20,7 +20,9 @@ let currentState = {
 const lyricsCache = new Map();
 // A identidade detectada não deve ser alterada pela busca manual.
 let detectedSongKey = null;
+let detectedMetadataKey = null;
 let manualSelection = null;
+let manualSearchInProgress = false;
 let lyricsRequestId = 0;
 
 function songKey(title, artist, site, tabId, mediaId) {
@@ -202,10 +204,19 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const tabId = sender.tab ? sender.tab.id : null;
       const nextSongKey = songKey(title, artist, site, tabId, mediaId);
       const isNewSong = nextSongKey !== detectedSongKey;
+      const nextMetadataKey = JSON.stringify([title, artist]);
+      const metadataChanged = nextMetadataKey !== detectedMetadataKey;
 
       if (isNewSong) {
         detectedSongKey = nextSongKey;
         manualSelection = null;
+        manualSearchInProgress = false;
+      }
+      detectedMetadataKey = nextMetadataKey;
+      // O YouTube pode trocar o ID do vídeo antes de atualizar o título na página.
+      // Quando os dados chegam, refaz a busca automática sem sobrescrever uma escolha manual.
+      const shouldFetchLyrics = isNewSong || (metadataChanged && !manualSelection && !manualSearchInProgress);
+      if (shouldFetchLyrics) {
         currentState.currentLyrics = null;
       }
 
@@ -221,8 +232,8 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         updatedAt: Date.now()
       };
 
-      if (isNewSong) {
-        // Nova música detectada: buscar a letra
+      if (shouldFetchLyrics) {
+        // Busca para a nova música ou para metadados que acabaram de ser atualizados.
         const requestId = startLyricsSearch(title, artist);
         fetchLyrics(title, artist, duration).then((lyrics) => {
           if (requestId !== lyricsRequestId || detectedSongKey !== nextSongKey) return;
@@ -270,9 +281,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case 'MANUAL_SEARCH': {
       const { queryTitle, queryArtist } = message.payload;
       const searchSongKey = detectedSongKey;
+      manualSearchInProgress = true;
       const requestId = startLyricsSearch(queryTitle, queryArtist);
       fetchLyrics(queryTitle, queryArtist, null).then((lyrics) => {
         if (requestId !== lyricsRequestId || detectedSongKey !== searchSongKey) return;
+        manualSearchInProgress = false;
         currentState.isFetchingLyrics = false;
         const foundLyrics = lyrics && !lyrics.notFound &&
           ((lyrics.lines && lyrics.lines.length > 0) || lyrics.plainLyrics);
