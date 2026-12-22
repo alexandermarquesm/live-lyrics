@@ -18,6 +18,31 @@ let currentState = {
 
 // Cache em memória para evitar requisições repetidas da mesma música
 const lyricsCache = new Map();
+// A identidade detectada não deve ser alterada pela busca manual.
+let detectedSongKey = null;
+let manualSelection = null;
+let lyricsRequestId = 0;
+
+function songKey(title, artist, site, tabId, mediaId) {
+  return JSON.stringify(mediaId ? [site, tabId, mediaId] : [site || 'web', tabId, title, artist]);
+}
+
+function startLyricsSearch(title, artist) {
+  currentState.isFetchingLyrics = true;
+  broadcastToTabs({ type: 'LYRICS_LOADING', payload: { title, artist } });
+  return ++lyricsRequestId;
+}
+
+function publishLyrics() {
+  broadcastToTabs({
+    type: 'SONG_CHANGED',
+    payload: {
+      song: currentState.currentSong,
+      lyrics: currentState.currentLyrics,
+      settings: currentState.settings
+    }
+  });
+}
 
 // Carrega configurações salvas no browser storage
 async function loadStoredSettings() {
@@ -77,12 +102,6 @@ async function fetchLyrics(title, artist, duration = null) {
   if (lyricsCache.has(cacheKey)) {
     return lyricsCache.get(cacheKey);
   }
-
-  currentState.isFetchingLyrics = true;
-  broadcastToTabs({
-    type: 'LYRICS_LOADING',
-    payload: { title, artist }
-  });
 
   try {
     let result = null;
@@ -150,8 +169,6 @@ async function fetchLyrics(title, artist, duration = null) {
   } catch (err) {
     console.error('[LiveLyrics] Erro ao buscar letra na API:', err);
     return { notFound: true, error: err.message };
-  } finally {
-    currentState.isFetchingLyrics = false;
   }
 }
 
@@ -181,26 +198,35 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   switch (message.type) {
     case 'PLAYBACK_UPDATE': {
-      const { title, artist, duration, currentTime, isPlaying, artwork, site } = message.payload;
-      const isNewSong = !currentState.currentSong ||
-        currentState.currentSong.title !== title ||
-        currentState.currentSong.artist !== artist;
+      const { title, artist, duration, currentTime, isPlaying, artwork, site, mediaId } = message.payload;
+      const tabId = sender.tab ? sender.tab.id : null;
+      const nextSongKey = songKey(title, artist, site, tabId, mediaId);
+      const isNewSong = nextSongKey !== detectedSongKey;
+
+      if (isNewSong) {
+        detectedSongKey = nextSongKey;
+        manualSelection = null;
+        currentState.currentLyrics = null;
+      }
 
       currentState.currentSong = {
-        title,
-        artist,
+        title: manualSelection ? manualSelection.title : title,
+        artist: manualSelection ? manualSelection.artist : artist,
         duration: duration || (currentState.currentSong ? currentState.currentSong.duration : 0),
         currentTime: currentTime || 0,
         isPlaying: !!isPlaying,
         artwork: artwork || (currentState.currentSong ? currentState.currentSong.artwork : ''),
         site: site || 'web',
-        tabId: sender.tab ? sender.tab.id : null,
+        tabId,
         updatedAt: Date.now()
       };
 
       if (isNewSong) {
         // Nova música detectada: buscar a letra
+        const requestId = startLyricsSearch(title, artist);
         fetchLyrics(title, artist, duration).then((lyrics) => {
+          if (requestId !== lyricsRequestId || detectedSongKey !== nextSongKey) return;
+          currentState.isFetchingLyrics = false;
           currentState.currentLyrics = lyrics;
 
           // Atualiza o badge do ícone na barra do navegador (Pin)
@@ -214,14 +240,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
             browser.action.setTitle({ title: 'Live Lyrics (Vídeo sem letra detectada)' }).catch(() => {});
           }
 
-          broadcastToTabs({
-            type: 'SONG_CHANGED',
-            payload: {
-              song: currentState.currentSong,
-              lyrics: currentState.currentLyrics,
-              settings: currentState.settings
-            }
-          });
+          publishLyrics();
         });
       } else {
         // Apenas progresso de tempo ou play/pause
@@ -250,20 +269,27 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     case 'MANUAL_SEARCH': {
       const { queryTitle, queryArtist } = message.payload;
+      const searchSongKey = detectedSongKey;
+      const requestId = startLyricsSearch(queryTitle, queryArtist);
       fetchLyrics(queryTitle, queryArtist, null).then((lyrics) => {
-        currentState.currentLyrics = lyrics;
-        if (currentState.currentSong) {
-          currentState.currentSong.title = lyrics.trackName || queryTitle;
-          currentState.currentSong.artist = lyrics.artistName || queryArtist;
-        }
-        broadcastToTabs({
-          type: 'SONG_CHANGED',
-          payload: {
-            song: currentState.currentSong,
-            lyrics: currentState.currentLyrics,
-            settings: currentState.settings
+        if (requestId !== lyricsRequestId || detectedSongKey !== searchSongKey) return;
+        currentState.isFetchingLyrics = false;
+        const foundLyrics = lyrics && !lyrics.notFound &&
+          ((lyrics.lines && lyrics.lines.length > 0) || lyrics.plainLyrics);
+        if (foundLyrics) {
+          manualSelection = {
+            title: lyrics.trackName || queryTitle,
+            artist: lyrics.artistName || queryArtist
+          };
+          currentState.currentLyrics = lyrics;
+          if (currentState.currentSong) {
+            currentState.currentSong.title = manualSelection.title;
+            currentState.currentSong.artist = manualSelection.artist;
           }
-        });
+        } else if (!currentState.currentLyrics || currentState.currentLyrics.notFound) {
+          currentState.currentLyrics = lyrics;
+        }
+        publishLyrics();
       });
       sendResponse({ success: true });
       break;

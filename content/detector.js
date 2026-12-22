@@ -7,6 +7,7 @@
   let lastSentState = {
     title: '',
     artist: '',
+    mediaId: '',
     currentTime: 0,
     isPlaying: false
   };
@@ -125,10 +126,12 @@
 
     // Extrai a thumbnail real do vídeo no YouTube
     let artwork = '';
+    let mediaId = '';
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const videoId = urlParams.get('v');
       if (videoId) {
+        mediaId = videoId;
         artwork = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
       } else {
         const ogImage = document.querySelector('meta[property="og:image"]');
@@ -138,6 +141,7 @@
 
     return {
       site: 'youtube',
+      mediaId,
       title,
       artist,
       duration: video.duration || 0,
@@ -215,7 +219,8 @@
     // Notifica diretamente a página local para 0ms de latência
     window.dispatchEvent(new CustomEvent('live-lyrics-local-playback', { detail: info }));
 
-    const songChanged = info.title !== lastSentState.title || info.artist !== lastSentState.artist;
+    const songChanged = info.title !== lastSentState.title || info.artist !== lastSentState.artist ||
+      (info.mediaId || '') !== lastSentState.mediaId;
     const playChanged = info.isPlaying !== lastSentState.isPlaying;
     const timeChanged = Math.abs(info.currentTime - lastSentState.currentTime) >= 0.25;
 
@@ -223,6 +228,7 @@
       lastSentState = {
         title: info.title,
         artist: info.artist,
+        mediaId: info.mediaId || '',
         currentTime: info.currentTime,
         isPlaying: info.isPlaying
       };
