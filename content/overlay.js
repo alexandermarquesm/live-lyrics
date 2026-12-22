@@ -663,9 +663,11 @@
           <div class="shimmer-bar" style="width: 72%;"></div>
         </div>
         <div class="state-title">Localizando letra sincronizada</div>
-        <div class="state-desc">${escapeHtml(title || '')} ${artist ? '• ' + escapeHtml(artist) : ''}</div>
+        <div class="state-desc" id="loadingDescription"></div>
       </div>
     `;
+    shadow.getElementById('loadingDescription').textContent =
+      `${title || ''}${artist ? ' • ' + artist : ''}`;
   }
 
   function renderLyrics(lyrics, song) {
@@ -803,7 +805,10 @@
 
     // Caso 2: Letras em Texto Puro
     if (lyrics.plainLyrics) {
-      lyricsBody.innerHTML = `<div class="plain-lyrics">${escapeHtml(lyrics.plainLyrics)}</div>`;
+      const plainLyrics = document.createElement('div');
+      plainLyrics.className = 'plain-lyrics';
+      plainLyrics.textContent = lyrics.plainLyrics;
+      lyricsBody.replaceChildren(plainLyrics);
       return;
     }
 
@@ -819,15 +824,6 @@
         <div class="state-desc">Esta música não possui letra registrada.</div>
       </div>
     `;
-  }
-
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   /* ================= SINCRONIA COM O TEMPO DA MÚSICA (KARAOKÊ) ================= */
