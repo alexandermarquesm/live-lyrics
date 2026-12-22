@@ -38,6 +38,12 @@ Os controles de sincronia aparecem para letras com marcação de tempo. A dispon
 
 A extensão solicita acesso às abas, ao armazenamento do navegador e aos sites visitados. O acesso aos sites permite exibir o painel flutuante em diferentes páginas; a consulta ao LRCLIB usa o título e, quando disponível, o artista e a duração da música para buscar a letra.
 
+Consulte a [política de privacidade](PRIVACY.md) para saber mais sobre os dados utilizados e os serviços externos.
+
+## Publicação
+
+Para preparar um pacote ZIP para envio à Mozilla, execute `python3 scripts/build.py`. O arquivo será criado em `dist/`. Consulte [PUBLICACAO.md](PUBLICACAO.md) para conhecer os passos de revisão e envio.
+
 ## Estrutura
 
 ```text

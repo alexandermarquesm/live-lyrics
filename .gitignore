@@ -4,3 +4,6 @@
 .codex/
 .gemini/
 .impeccable/
+
+# Pacotes gerados para publicação
+dist/
