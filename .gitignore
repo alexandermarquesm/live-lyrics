@@ -1,0 +1,6 @@
+# Configurações e arquivos locais de ferramentas de desenvolvimento
+.agent/
+.agents/
+.codex/
+.gemini/
+.impeccable/

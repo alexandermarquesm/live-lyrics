@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Lyrics</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="../icons/icon-32.png" alt="Logo" width="22" height="22">
+        </div>
+        <div class="brand-info">
+          <h1>Live Lyrics</h1>
+          <span class="version">v1.2.0</span>
+        </div>
+      </div>
+      <label class="toggle-switch" title="Ativar/Desativar widget na tela">
+        <input type="checkbox" id="toggleVisibility" checked>
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <main class="popup-content">
+      <!-- Card da Música Atual -->
+      <section class="now-playing-card">
+        <div class="card-status">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <span class="status-text" id="statusText">Aguardando reprodução</span>
+        </div>
+        <div class="song-details">
+          <h2 class="song-title" id="songTitle">Nenhuma faixa ativa</h2>
+          <p class="song-artist" id="songArtist">Abra o YouTube ou Spotify</p>
+        </div>
+        <button class="focus-tab-btn hidden" id="btnFocusTab">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Ir para a aba
+        </button>
+      </section>
+
+      <!-- Busca Manual Rápida -->
+      <section class="search-section">
+        <label for="inputQuickSearch" class="section-label">Pesquisar Letra:</label>
+        <div class="search-box">
+          <input type="text" id="inputQuickSearch" placeholder="Ex: Bohemian Rhapsody Queen">
+          <button id="btnQuickSearch" title="Pesquisar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Configurações Rápidas -->
+      <section class="settings-section">
+        <div class="setting-row">
+          <span class="setting-label">Tamanho da Letra</span>
+          <div class="font-controls">
+            <button id="btnFontDec" class="small-btn" title="Diminuir fonte">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
+            <span id="lblFontSize" class="font-size-label">15px</span>
+            <button id="btnFontInc" class="small-btn" title="Aumentar fonte">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="popup-footer">
+      <span>Live Lyrics • YouTube, YouTube Music & Spotify</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
