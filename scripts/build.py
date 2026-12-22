@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parent.parent
 manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
 files = [
     "manifest.json",
+    "LICENSE",
     "background/background.js",
     "content/detector.js",
     "content/overlay.js",

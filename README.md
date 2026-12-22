@@ -54,3 +54,7 @@ live-lyrics/
 ├── icons/              # Ícones da extensão
 └── popup/              # Arquivos da interface de popup
 ```
+
+## Licença
+
+Este projeto está disponível sob a [licença MIT](LICENSE).
