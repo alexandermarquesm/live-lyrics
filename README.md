@@ -7,6 +7,7 @@ Extensão para Firefox e Zen Browser que exibe letras de músicas em um painel f
 - Detecta músicas em reprodução nos serviços compatíveis.
 - Destaca os versos e acompanha a reprodução quando há letra sincronizada disponível.
 - Permite pausar e retomar a letra para ajustar a sincronia com a voz.
+- Oferece modo de leitura sem rolagem ou destaque automático dos versos.
 - Oferece busca manual por música e artista.
 - Permite mover, redimensionar e minimizar o painel, além de ajustar o tamanho da fonte.
 - Exibe o painel na aba em que a música foi detectada.

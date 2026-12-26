@@ -492,10 +492,30 @@
   cursor: default;
 }
 
+.reading-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 27px;
+  padding: 0;
+}
+
+.reading-toggle[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: rgba(56, 189, 248, 0.2);
+}
+
 .sync-status {
   flex: 1;
+  min-width: 0;
   color: var(--color-text-secondary);
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ================= CORPO DAS LETRAS ================= */

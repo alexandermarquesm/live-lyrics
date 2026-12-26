@@ -103,6 +103,11 @@
         <button type="button" class="sync-button" id="btnPauseLyrics" disabled>Pausar letra</button>
         <span class="sync-status" id="syncStatus" aria-live="polite">Sincronia original</span>
         <button type="button" class="sync-reset" id="btnResetSync" disabled>Redefinir</button>
+        <button type="button" class="sync-button reading-toggle" id="btnReadingMode" aria-pressed="false" aria-label="Ativar modo leitura" title="Ativar modo leitura">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 7c-2-2-5-3-9-2v14c4-1 7 0 9 2m0-14c2-2 5-3 9-2v14c-4-1-7 0-9 2m0-14v14"/>
+          </svg>
+        </button>
       </div>
 
       <!-- Área de Rolagem das Letras -->
@@ -178,6 +183,7 @@
   const syncControls = shadow.getElementById('syncControls');
   const btnPauseLyrics = shadow.getElementById('btnPauseLyrics');
   const btnResetSync = shadow.getElementById('btnResetSync');
+  const btnReadingMode = shadow.getElementById('btnReadingMode');
   const syncStatus = shadow.getElementById('syncStatus');
 
   // Estado Local
@@ -194,6 +200,31 @@
   let latestPlaybackTime = null;
   let lyricsOffset = 0;
   let pausedLyricsTime = null;
+  let readingMode = false;
+
+  function setReadingMode(enabled) {
+    readingMode = enabled;
+    btnReadingMode.setAttribute('aria-pressed', String(enabled));
+    const label = enabled ? 'Voltar ao acompanhamento' : 'Ativar modo leitura';
+    btnReadingMode.setAttribute('aria-label', label);
+    btnReadingMode.title = label;
+    if (enabled) {
+      lyricsBody.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
+      activeLineIndex = -1;
+      lyricsBody.scrollTo({ top: lyricsBody.scrollTop, behavior: 'instant' });
+    } else if (latestPlaybackTime !== null) {
+      syncPlaybackTime(latestPlaybackTime);
+    }
+  }
+
+  btnReadingMode.addEventListener('click', () => {
+    const enabled = !readingMode;
+    setReadingMode(enabled);
+    browser.runtime.sendMessage({
+      type: 'UPDATE_SETTINGS',
+      payload: { autoScroll: !enabled }
+    }).catch(() => {});
+  });
 
   function updateSyncControls() {
     const paused = pausedLyricsTime !== null;
@@ -780,6 +811,7 @@
 
         // Clicar numa linha busca o instante correspondente no vídeo, incluindo o ajuste.
         div.addEventListener('click', () => {
+          if (readingMode) return;
           const mediaList = Array.from(document.querySelectorAll('video, audio'));
           const activeMedia = mediaList.find(m => !m.paused && m.currentTime > 0) ||
                               document.querySelector('video.html5-main-video') ||
@@ -838,6 +870,7 @@
     latestPlaybackTime = currentTime;
     updateSyncControls();
 
+    if (readingMode) return;
     if (!currentLyrics || !currentLyrics.lines || currentLyrics.lines.length === 0) return;
 
     const lines = currentLyrics.lines;
@@ -916,6 +949,7 @@
     playbackTabId = state.song?.tabId ?? null;
 
     if (state.settings) {
+      setReadingMode(state.settings.autoScroll === false);
       isVisible = state.settings.widgetVisible !== false;
       isMinimized = !!state.settings.minimized;
       if (state.settings.fontSize) {
@@ -977,6 +1011,9 @@
 
       case 'SETTINGS_UPDATED': {
         const settings = message.payload;
+        if (settings.autoScroll !== undefined && readingMode !== !settings.autoScroll) {
+          setReadingMode(!settings.autoScroll);
+        }
         if (settings.widgetVisible !== undefined) {
           isVisible = settings.widgetVisible;
           if (isVisible) {
