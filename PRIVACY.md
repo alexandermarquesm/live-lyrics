@@ -14,7 +14,7 @@ Para exibir uma capa, a extensão pode carregar uma imagem dos servidores que a 
 
 A extensão mantém configurações, como visibilidade e tamanho da fonte, no armazenamento local do navegador. Também salva posição, tamanho do painel e tamanho da fonte no armazenamento local das páginas onde o painel é usado; esse armazenamento pertence à origem da página e pode ser acessível ao próprio site. Resultados de letras são mantidos em memória durante a execução da extensão.
 
-A permissão de acesso aos sites permite exibir o painel em diferentes abas. A extensão detecta a reprodução nos serviços compatíveis e compartilha o estado da música e da letra entre suas abas para exibir o painel. A permissão de abas é usada nessa comunicação. A extensão não envia o histórico completo de navegação ao LRCLIB.
+A extensão executa o script do painel em páginas acessíveis e compartilha o estado da música e da letra entre abas, mas exibe o painel somente na aba identificada como a de reprodução em um serviço compatível. A permissão de abas é usada nessa comunicação. A extensão não envia o histórico completo de navegação ao LRCLIB.
 
 ## Controle
 

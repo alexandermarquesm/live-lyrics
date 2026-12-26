@@ -31,7 +31,10 @@ function songKey(title, artist, site, tabId, mediaId) {
 
 function startLyricsSearch(title, artist) {
   currentState.isFetchingLyrics = true;
-  broadcastToTabs({ type: 'LYRICS_LOADING', payload: { title, artist } });
+  broadcastToTabs({
+    type: 'LYRICS_LOADING',
+    payload: { title, artist, tabId: currentState.currentSong?.tabId ?? null }
+  });
   return ++lyricsRequestId;
 }
 
@@ -273,7 +276,8 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         song: currentState.currentSong,
         lyrics: currentState.currentLyrics,
         isFetchingLyrics: currentState.isFetchingLyrics,
-        settings: currentState.settings
+        settings: currentState.settings,
+        tabId: sender.tab?.id ?? null
       });
       break;
     }

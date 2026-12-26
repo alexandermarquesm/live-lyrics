@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Live Lyrics - Letras Flutuantes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Veja letras de músicas sincronizadas flutuando na tela enquanto ouve no YouTube, YouTube Music ou Spotify.",
   "icons": {
     "16": "icons/icon-16.png",

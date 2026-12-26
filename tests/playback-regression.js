@@ -18,6 +18,10 @@ const play = (title, time = 1, mediaId = 'video-1') => send('PLAYBACK_UPDATE', {
 const state = () => send('GET_STATE');
 const check = (condition, message) => {if (!condition) throw Error(message);};
 play('Título do vídeo');
+await flush();
+check(state().tabId === 1, 'estado identifica a aba que solicitou');
+check(broadcasts.some(message => message.type === 'LYRICS_LOADING' && message.payload.tabId === 1),
+  'busca informa a aba de reprodução');
 send('MANUAL_SEARCH', {queryTitle:'Música certa', queryArtist:'Artista certo'});
 check(pending.length === 2, 'buscas iniciadas');
 reply(pending[1], track('Música certa'));

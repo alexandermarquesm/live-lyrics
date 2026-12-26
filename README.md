@@ -9,6 +9,7 @@ Extensão para Firefox e Zen Browser que exibe letras de músicas em um painel f
 - Permite pausar e retomar a letra para ajustar a sincronia com a voz.
 - Oferece busca manual por música e artista.
 - Permite mover, redimensionar e minimizar o painel, além de ajustar o tamanho da fonte.
+- Exibe o painel na aba em que a música foi detectada.
 - Exibe letras sem sincronização quando essa é a versão disponível.
 
 ## Instalação temporária
@@ -36,7 +37,7 @@ Os controles de sincronia aparecem para letras com marcação de tempo. A dispon
 
 ## Permissões
 
-A extensão solicita acesso às abas, ao armazenamento do navegador e aos sites visitados. O acesso aos sites permite exibir o painel flutuante em diferentes páginas; a consulta ao LRCLIB usa o título e, quando disponível, o artista e a duração da música para buscar a letra.
+A extensão solicita acesso às abas, ao armazenamento do navegador e aos sites visitados. O painel é exibido na aba de reprodução, embora a extensão ainda execute seu script de painel em outras páginas e compartilhe atualizações entre abas. A consulta ao LRCLIB usa o título e, quando disponível, o artista e a duração da música para buscar a letra.
 
 Consulte a [política de privacidade](PRIVACY.md) para saber mais sobre os dados utilizados e os serviços externos.
 

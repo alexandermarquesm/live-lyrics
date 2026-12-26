@@ -182,6 +182,8 @@
 
   // Estado Local
   let currentLyrics = null;
+  let thisTabId = null;
+  let playbackTabId = null;
   let activeLineIndex = -1;
   let currentFontSize = 15;
   let isMinimized = false;
@@ -610,7 +612,10 @@
   }
 
   function updateVisibility() {
-    if (!isVisible) {
+    const hostname = window.location.hostname;
+    const supportedSite = hostname === 'youtube.com' || hostname.endsWith('.youtube.com') ||
+      hostname === 'open.spotify.com';
+    if (!isVisible || !supportedSite || thisTabId === null || thisTabId !== playbackTabId) {
       widget.classList.add('hidden');
       minimizedPill.classList.add('hidden');
       return;
@@ -907,6 +912,9 @@
   browser.runtime.sendMessage({ type: 'GET_STATE' }).then((state) => {
     if (!state) return;
 
+    thisTabId = state.tabId;
+    playbackTabId = state.song?.tabId ?? null;
+
     if (state.settings) {
       isVisible = state.settings.widgetVisible !== false;
       isMinimized = !!state.settings.minimized;
@@ -933,6 +941,7 @@
     switch (message.type) {
       case 'SONG_CHANGED': {
         const { song, lyrics, settings } = message.payload;
+        playbackTabId = song?.tabId ?? null;
         if (settings && settings.widgetVisible !== undefined) {
           isVisible = settings.widgetVisible;
         }
@@ -953,9 +962,10 @@
       }
 
       case 'LYRICS_LOADING': {
-        const { title, artist } = message.payload;
-        renderLoading(title, artist);
-        // Não força a exibição se não há música confirmada
+        const { title, artist, tabId } = message.payload;
+        playbackTabId = tabId;
+        if (thisTabId === playbackTabId) renderLoading(title, artist);
+        updateVisibility();
         break;
       }
 
